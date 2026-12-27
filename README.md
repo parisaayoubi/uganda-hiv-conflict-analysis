@@ -4,7 +4,7 @@
 
 This project examines the relationship between conflict exposure and HIV burden across districts in Uganda by integrating district-level HIV estimates from the Uganda AIDS Commission with conflict event data from the Uppsala Conflict Data Program (UCDP) Georeferenced Event Dataset. Interest in this project emerged from a broader interest in how conflict, displacement, and institutional fragility shape population health. Discussions of HIV often focus on healthcare access, poverty, education, stigma, and behavioral risk factors, yet conflict receives less attention despite its potential to disrupt treatment systems, displace communities, alter patterns of mobility, and weaken public institutions that support health.
 
-At the same time, the relationship between conflict and HIV is unlikely to be straightforward. Areas experiencing prolonged insecurity may exhibit elevated HIV burden, but they may also benefit from targeted humanitarian interventions, international assistance, or resilient local health systems. Understanding how these forces interact requires moving beyond national averages and examining variation at a more local level. Using district-level HIV estimates and georeferenced conflict data, I explored whether districts experiencing greater conflict exposure also exhibit higher HIV prevalence and differences in antiretroviral therapy (ART) coverage. The project combines epidemiologic analysis with spatial conflict data to investigate how insecurity and health intersect within a single national context.
+At the same time, the relationship between conflict and HIV is unlikely to be straightforward. Areas experiencing prolonged insecurity may exhibit elevated HIV burden, but they may also benefit from targeted humanitarian interventions, international assistance, or resilient local health systems. Understanding how these forces interact requires moving beyond national averages and examining variation at a more local level.
 
 ## Research Question
 
@@ -14,116 +14,145 @@ More specifically:
 
 * Do districts experiencing greater conflict-related mortality exhibit higher HIV prevalence?
 * Is HIV prevalence associated with the frequency of conflict events?
-* Does ART coverage vary across districts with differing levels of conflict exposure?
+* Does antiretroviral therapy (ART) coverage vary across districts with differing levels of conflict exposure?
 * Which districts experience both high HIV burden and high conflict burden?
+
+## Main Findings
+
+* Across all 136 districts, conflict fatalities and HIV prevalence were not clearly associated (Spearman’s rho = -0.15, p = 0.09).
+* The national result hides two very different regions. Acholi and Karamoja, in the north, had the highest conflict fatality rates in the country, but HIV prevalence was 6.6% in Acholi and 1.4% in Karamoja.
+* ART coverage was not clearly associated with conflict fatalities either (rho = 0.09, p = 0.29).
+
+![Maps of conflict fatalities and HIV prevalence by district in Uganda](figures/conflict_and_hiv_maps.png)
 
 ## Data Sources
 
-This analysis integrates district-level HIV estimates with georeferenced conflict data to examine how patterns of insecurity may intersect with HIV burden across Uganda.
-
 ### HIV Data
 
-District-level HIV estimates were obtained from the Uganda AIDS Commission's *Sub-National HIV Estimates (2023)* report and manually transcribed into a structured dataset for analysis.
+District-level HIV estimates were manually transcribed from the Uganda AIDS Commission’s *2024 Uganda HIV and AIDS Factsheet*, which reports data ending December 2023. Variables include:
 
-Variables included:
-
-* HIV prevalence
+* HIV prevalence among adults ages 15 to 49
 * People living with HIV (PLHIV)
 * Annual new HIV infections
-* Antiretroviral therapy (ART) coverage
-
-The estimates represent district-level snapshots of Uganda's HIV epidemic as of 2023.
+* ART coverage
 
 ### Conflict Data
 
-Conflict data were obtained from the Uppsala Conflict Data Program (UCDP) Georeferenced Event Dataset (GED) Version 26.1.
+Conflict data were obtained from the [UCDP Georeferenced Event Dataset (GED) Version 26.1](https://ucdp.uu.se/downloads/). This analysis covers events in Uganda from 1989 through 2023, the year of the HIV estimates.
 
-The dataset contains geocoded records of conflict events, including:
+### District Boundaries and Population
 
-* Event locations
-* Conflict-related fatalities
-* Geographic coordinates
-* Administrative districts
-* Event dates
-
-This analysis included all conflict events recorded in Uganda between 1989 and 2024.
-
-### Data Availability
-
-The datasets used in this project are publicly available:
-
-* Uganda AIDS Commission. *Sub-National HIV Estimates (2023)*
-* Uppsala Conflict Data Program (UCDP). *Georeferenced Event Dataset (GED) Version 26.1*
-
-A structured district-level HIV dataset was manually created from publicly available Uganda AIDS Commission estimates and is included in this repository as **Sub_National_HIV_Estimates_2023.xlsx**.
+District boundaries and 2020 population figures were obtained from [UNHCR’s 2020 Uganda district shapefiles](https://data.unhcr.org/en/documents/details/83043). The boundaries were simplified to reduce file size. Some lakeside districts include parts of Lake Victoria.
 
 ## Methods
 
-The HIV and conflict datasets were processed separately before being merged at the district level. Conflict events were aggregated by district to calculate total conflict events and total conflict-related fatalities. Several administrative units required harmonization because HIV estimates distinguish some city districts from surrounding districts, whereas the conflict dataset reports events using broader administrative classifications. Following data cleaning and harmonization, the datasets were merged to create a district-level analytical file. The analysis included descriptive comparisons, exploratory correlation analyses, identification of districts experiencing both high HIV burden and high conflict burden, and a separate spatial hotspot analysis using georeferenced conflict events. All data processing, analysis, and visualization were conducted in R.
+Uganda has divided many of its districts since the 1990s, so older conflict events are often recorded under districts that have since been split. Omoro, for example, was once part of Gulu. Rather than matching districts by name, I used the coordinates of each event to place it within current district boundaries.
 
-## Key Visualizations
+This only works when the location is known precisely enough. Some events are recorded only as having occurred somewhere in a district, and UCDP assigns all of them to a single representative point. For the older Gulu District, that point falls in what is now Nwoya. I therefore excluded events known only to the district level or less precisely. This left 1,155 of 1,700 events and 10,732 of 17,150 fatalities.
 
-### Conflict Hotspots in Uganda
-
-![Conflict Hotspots](figures/uganda_conflict_hotspots.png)
-
-### HIV Prevalence vs Conflict Fatalities
-
-![HIV vs Conflict Fatalities](figures/hiv_prevalence_vs_conflict_fatalities.png)
-
-### HIV Prevalence vs Conflict Events
-
-![HIV vs Conflict Events](figures/hiv_prevalence_vs_conflict_events.png)
-
-### ART Coverage vs Conflict Fatalities
-
-![ART Coverage vs Conflict Fatalities](figures/art_coverage_vs_conflict_fatalities.png)
+The HIV estimates list ten cities separately from the districts around them. I combined each city with its district, weighting prevalence by an approximate adult population. Fatalities were calculated per 100,000 people using 2020 population figures, and associations were measured with Spearman correlations because a small number of districts had very high fatality rates. All data processing, analysis, and visualization were conducted in R.
 
 ## Findings
 
-### Conflict and HIV Appear Related, Though Not Strongly
+### Conflict and HIV Were Not Clearly Associated Nationally
 
-The analysis identified weak positive relationships between HIV prevalence and both conflict fatalities and conflict event counts. Districts experiencing greater conflict exposure tended to exhibit somewhat higher HIV prevalence. What is perhaps more notable is the modest size of these relationships. Prior to conducting the analysis, one might reasonably expect conflict exposure to emerge as a major explanatory factor. Instead, the results suggest a more complicated picture; conflict appears to matter, but it does not appear sufficient on its own to explain district-level variation in HIV burden across Uganda.
+Districts with higher conflict fatality rates did not have higher HIV prevalence, and the result was similar for conflict events (rho = -0.11, p = 0.19). Prior to conducting the analysis, one might reasonably expect conflict exposure to emerge as a major explanatory factor. Instead, 15 of the 20 districts with the highest HIV prevalence had no conflict fatalities in this analysis, including Kalangala and Kyotera near Lake Victoria.
+
+![HIV prevalence and conflict fatality rate by district](figures/hiv_prevalence_vs_conflict_fatalities.png)
+
+I repeated the analysis in several ways to see whether the result depended on my choices:
+
+| Analysis | Spearman’s rho | p |
+|---|---:|---:|
+| Main analysis | -0.15 | 0.09 |
+| Without Karamoja | -0.03 | 0.71 |
+| Only events located within 25 km | -0.07 | 0.42 |
+| Including events known only to the district | -0.15 | 0.07 |
+| Only events since 1997 | -0.01 | 0.87 |
+
+None of these showed a clear association.
+
+### Two Conflict-Affected Regions, Two Different HIV Epidemics
+
+| Region | Districts | Conflict deaths per 100,000 | HIV prevalence | ART coverage |
+|---|---:|---:|---:|---:|
+| Acholi | 8 | 312 | 6.6% | 86.4% |
+| Karamoja | 9 | 95 | 1.4% | 77.5% |
+| Rest of Uganda | 119 | 10 | 5.1% | 83.2% |
+
+Acholi experienced prolonged violence associated with the Lord’s Resistance Army insurgency. It is home to about 4% of Uganda’s population but accounts for 52% of the conflict fatalities in this analysis, nearly all of them before 2007. Its HIV prevalence is above that of the rest of the country.
+
+Karamoja borders Acholi to the east. Almost all of its conflict fatalities came from fighting between non-state groups, yet its HIV prevalence is the lowest of the three. Although both regions were heavily affected by violence, the nature of that violence and the conditions surrounding it were not the same. A single national correlation cannot capture this.
+
+These data cannot show why HIV prevalence is higher in Acholi. [A study conducted in Gulu, Nwoya, and Amuru in 2011 and 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC5117608) found an HIV prevalence of 12.2% among participants, with infection associated with war trauma. However, [a systematic review of seven conflict-affected African countries](https://pubmed.ncbi.nlm.nih.gov/17604801/), including Uganda, found insufficient evidence that conflict increases HIV prevalence.
 
 ### ART Coverage Remained Relatively High
 
-One of the more surprising findings was the consistency of ART coverage across districts. If conflict were severely disrupting HIV treatment systems, one might expect districts with higher conflict burden to exhibit substantially poorer treatment coverage. Instead, ART coverage remained relatively strong across much of the country, including several districts with substantial historical conflict exposure. This finding may reflect the strength of Uganda's HIV response, as well as decades of investment in HIV treatment infrastructure by governmental, community-based, and international partners.
+If conflict had left lasting damage to HIV treatment systems, one might expect districts with higher conflict burden to exhibit substantially poorer treatment coverage. Instead, Acholi had higher ART coverage than the rest of the country. This may reflect decades of investment in HIV treatment by governmental, community-based, and international partners, although these data cannot confirm it. The lowest coverage was in Amudat (48%), Bulambuli (55%), and Kween (56%), three neighboring districts in the east.
 
-### Geography Tells a Different Story
+![ART coverage and conflict fatality rate by district](figures/art_coverage_vs_conflict_fatalities.png)
 
-The conflict hotspot analysis revealed a clear concentration of conflict activity in northern Uganda, particularly around Gulu, Kitgum, and neighboring districts that experienced prolonged periods of violence associated with the Lord's Resistance Army insurgency. Simultaneously, however, some of the districts with the highest HIV prevalence were located outside the country's most intense conflict zones. This geographic pattern helps explain the relatively modest statistical relationships observed in the analysis. Conflict burden and HIV burden overlap in some locations, but they do not share identical spatial distributions. The geography of conflict and the geography of HIV appear related without being interchangeable.
+### Districts With Both High HIV and High Conflict Burden
 
-### Conflict Is Not the Whole Explanation
+Seven districts were in the top quarter for both HIV prevalence and conflict fatality rate: Pader, Gulu, Agago, and Omoro in Acholi; neighboring Lira; and Kabarole and Bunyangabu in the west.
 
-Perhaps the most interesting finding is not that conflict and HIV are related, but that the relationship is weaker than one might expect. The district-level patterns suggest that HIV burden reflects the interaction of multiple forces operating simultaneously. Healthcare access, migration, economic conditions, demographic characteristics, transportation networks, and historical experiences of conflict likely shape outcomes together rather than independently. Conflict remains an important part of the story, but it certainly does not appear to be the entire story.
+### Conflict Hotspots
+
+Conflict activity was concentrated in northern Uganda, particularly around Gulu and Kitgum, with a smaller concentration in the west near the border with the Democratic Republic of the Congo.
+
+![Conflict hotspots in Uganda](figures/uganda_conflict_hotspots.png)
+
+## What Changed From the First Version
+
+The first version of this project reported weak positive relationships between HIV prevalence and conflict (r = 0.20 for fatalities and 0.23 for events). Those results do not hold up. I had matched districts by name, so only 53 of the 146 districts and cities in the HIV data were included. Omoro, Agago, and Lamwo, some of the areas most affected by the war, were missing. Several cities were also assigned the same fatalities as their surrounding districts, which counted those deaths twice. After correcting these problems, the positive relationship disappeared.
 
 ## Limitations
 
-Several limitations should be considered when interpreting these findings. Firstly, it should be noted that the analysis is descriptive and cannot establish causal relationships. Conflict exposure was measured using cumulative event counts and fatalities, which may not fully capture the lived experience of insecurity, displacement, or social disruption. District boundaries and administrative classifications differed across datasets and required harmonization during the merging process. In addition, HIV outcomes are influenced by numerous factors that were not incorporated into this analysis, including socioeconomic conditions, migration patterns, healthcare infrastructure, and population demographics. Finally, correlation analyses may obscure more complex spatial or nonlinear relationships that could emerge through alternative modeling approaches.
+* This analysis is descriptive and cannot establish causal relationships. District-level patterns should not be used to draw conclusions about individuals.
+* HIV prevalence was measured in 2023, while most of the violence occurred before 2007. People have moved, been displaced, and returned home in the years between.
+* Prevalence also reflects survival. Where more people receive treatment and live longer, prevalence can be higher.
+* Fatalities do not capture displacement, sexual violence, or the loss of health services, all of which may matter more for HIV than the number of deaths.
+* More than a third of recorded fatalities could not be placed in a current district and were excluded.
+* Fatality rates use 2020 population figures, although most deaths occurred years earlier.
+* The HIV estimates are modeled and carry uncertainty that is not reflected here.
+* Neighboring districts resemble one another, so the p-values likely overstate how much independent information the data contain.
 
 ## Conclusion
 
-This project explored the relationship between HIV burden and conflict exposure across districts in Uganda using district-level HIV estimates and georeferenced conflict data. While districts with greater conflict exposure tended to exhibit slightly higher HIV prevalence, the observed relationships were weak and explained only a small portion of district-level variation in HIV burden. At the same time, ART coverage remained consistently high across much of the country, suggesting substantial resilience within Uganda's HIV response system. The findings ultimately suggest that understanding HIV outcomes requires looking beyond conflict alone. The patterns observed here appear to reflect not only experiences of violence and insecurity, but also the broader social, economic, demographic, and institutional environments in which health systems operate. Future work could incorporate displacement data, refugee settlement locations, socioeconomic indicators, and spatial modeling approaches to better understand how conflict shapes HIV vulnerability at the local level.
+Nationally, districts with more conflict did not have more HIV. What I found instead were two neighboring regions with long histories of violence and very different HIV epidemics. Conflict may still matter for HIV, but how it matters likely depends on displacement, mobility, access to care, and what each region was like before the violence began. Future work could incorporate displacement data, refugee settlement locations, socioeconomic indicators, and spatial modeling approaches to better understand how conflict shapes HIV vulnerability at the local level.
+
+## Reproducing the Analysis
+
+Download this repository, set the main project folder as the working directory in R, and run both scripts. They require dplyr, ggplot2, sf, ggrepel, and patchwork.
 
 ## Repository Contents
 
 ### Scripts
 
-* uganda_conflict_hiv_project.R
-* uganda_hiv_conflict_analysis.R
+* `uganda_hiv_conflict_analysis.R`
+* `uganda_conflict_hiv_project.R`
 
 ### Figures
 
-* uganda_conflict_hotspots.png
-* hiv_prevalence_vs_conflict_fatalities.png
-* hiv_prevalence_vs_conflict_events.png
-* art_coverage_vs_conflict_fatalities.png
-* top_hiv_prevalence_districts.png
-* top_conflict_fatality_districts.png
+* `conflict_and_hiv_maps.png`
+* `hiv_prevalence_vs_conflict_fatalities.png`
+* `art_coverage_vs_conflict_fatalities.png`
+* `uganda_conflict_hotspots.png`
 
 ### Data
 
-* Sub_National_HIV_Estimates_2023.xlsx
+* `uganda_hiv_estimates_2023.csv`
+* `uganda_conflict_events.csv`
+* `uganda_districts_2020.geojson`
+* `uganda_district_analysis.csv`
+
+## References
+
+Malamba SS, Muyinda H, Spittal PM, et al. The Cango Lyec Project - Healing the Elephant: HIV related vulnerabilities of post-conflict affected populations aged 13–49 years living in three mid-Northern Uganda districts. *BMC Infectious Diseases*. 2016;16:690.
+
+Spiegel PB, Bennedsen AR, Claass J, et al. Prevalence of HIV infection in conflict-affected and displaced people in seven sub-Saharan African countries: a systematic review. *The Lancet*. 2007;369(9580):2187–2195.
+
+Sundberg R, Melander E. Introducing the UCDP Georeferenced Event Dataset. *Journal of Peace Research*. 2013;50(4):523–532.
 
 ## Author
 
